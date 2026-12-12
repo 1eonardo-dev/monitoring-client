@@ -38,4 +38,35 @@ class ConfigTest extends TestCase
         $this->assertSame(2, $config->timeoutSeconds);
         $this->assertSame('/api/v1/events', $config->path);
     }
+
+    public function test_new_options_default_to_the_previous_behaviour(): void
+    {
+        $config = Config::fromArray(['url' => 'https://monitoring.example', 'key' => 'mp_test']);
+
+        $this->assertTrue($config->enabled);
+        $this->assertFalse($config->groupByOrigin);
+        $this->assertFalse($config->defer);
+    }
+
+    public function test_booleans_accept_strings_from_the_environment(): void
+    {
+        $config = Config::fromArray([
+            'url' => 'u', 'key' => 'k',
+            'enabled' => 'false', 'group_by_origin' => '1', 'defer' => 'true',
+        ]);
+
+        $this->assertFalse($config->enabled);
+        $this->assertTrue($config->groupByOrigin);
+        $this->assertTrue($config->defer);
+
+        // empty or unparseable values fall back to the default
+        $fallback = Config::fromArray(['enabled' => '', 'defer' => 'maybe']);
+        $this->assertTrue($fallback->enabled);
+        $this->assertFalse($fallback->defer);
+    }
+
+    public function test_an_empty_version_is_null(): void
+    {
+        $this->assertNull(Config::fromArray(['version' => ''])->version);
+    }
 }

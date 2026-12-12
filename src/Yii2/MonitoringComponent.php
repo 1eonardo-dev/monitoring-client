@@ -2,12 +2,13 @@
 
 namespace LeonardoDev\Monitoring\Yii2;
 
+use LeonardoDev\Monitoring\Config;
 use LeonardoDev\Monitoring\MonitoringClient;
 use Throwable;
 use yii\base\Component;
 
 /**
- * Yii2 component for reporting events to Monitoring Platform.
+ * Yii2 component for reporting events to an error monitoring platform.
  *
  * Typical configuration (host app's config/web.php):
  *
@@ -16,6 +17,8 @@ use yii\base\Component;
  *           'class' => \LeonardoDev\Monitoring\Yii2\MonitoringComponent::class,
  *           'url' => getenv('MONITORING_URL'),
  *           'apiKey' => getenv('MONITORING_API_KEY'),
+ *           // optional: 'version' => '1.0.0', 'timeout' => 2, 'path' => '/api/v1/events',
+ *           //           'enabled' => !YII_DEBUG, 'groupByOrigin' => false, 'defer' => false,
  *       ],
  *   ],
  *
@@ -28,6 +31,21 @@ class MonitoringComponent extends Component
     public string $apiKey = '';
 
     public ?string $version = null;
+
+    public string $platform = 'yii2';
+
+    public int $timeout = 2;
+
+    public string $path = '/api/v1/events';
+
+    /** Set to `false` to send nothing (for example in development). */
+    public bool $enabled = true;
+
+    /** Opt-in: stable fingerprint (class + file + line) so errors group by origin. */
+    public bool $groupByOrigin = false;
+
+    /** Opt-in: queue events and send them when the request ends. */
+    public bool $defer = false;
 
     private ?MonitoringClient $client = null;
 
@@ -49,6 +67,16 @@ class MonitoringComponent extends Component
 
     private function client(): MonitoringClient
     {
-        return $this->client ??= new MonitoringClient($this->url, $this->apiKey, 'yii2', $this->version);
+        return $this->client ??= MonitoringClient::fromConfig(new Config(
+            $this->url,
+            $this->apiKey,
+            $this->platform,
+            $this->version,
+            $this->timeout,
+            $this->path,
+            $this->enabled,
+            $this->groupByOrigin,
+            $this->defer
+        ));
     }
 }

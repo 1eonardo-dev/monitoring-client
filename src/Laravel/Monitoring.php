@@ -8,10 +8,10 @@ use LeonardoDev\Monitoring\MonitoringClient;
 use Throwable;
 
 /**
- * @method static bool captureException(Throwable $e, array $context = [], ?string $level = null)
- * @method static bool captureMessage(string $message, string $level = 'info', array $context = [])
+ * @method static bool captureException(Throwable $e, array<string, mixed> $context = [], ?string $level = null)
+ * @method static bool captureMessage(string $message, string $level = 'info', array<string, mixed> $context = [])
  * @method static bool captureEvent(Event $event)
- * @method static bool send(array $data)
+ * @method static bool send(array<string, mixed> $data)
  *
  * @see MonitoringClient
  */

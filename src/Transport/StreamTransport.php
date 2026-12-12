@@ -34,20 +34,27 @@ class StreamTransport implements Transport
                 'content' => $body,
                 'timeout' => $this->timeoutSeconds,
                 // Allows reading the status even on 4xx/5xx responses
-                // instead of file_get_contents returning false.
+                // instead of fopen() returning false.
                 'ignore_errors' => true,
             ],
         ]);
 
-        $response = @file_get_contents($url, false, $context);
+        // fopen() + stream_get_meta_data() instead of file_get_contents() +
+        // $http_response_header: that variable is deprecated in PHP 8.5, and this works
+        // the same on every version.
+        $handle = @fopen($url, 'r', false, $context);
 
-        if ($response === false) {
+        if ($handle === false) {
             return null;
         }
 
+        $meta = stream_get_meta_data($handle);
+        $response = stream_get_contents($handle);
+        fclose($handle);
+
         return [
-            'status' => $this->parseStatus($http_response_header ?? []),
-            'body' => $response,
+            'status' => $this->parseStatus(isset($meta['wrapper_data']) && is_array($meta['wrapper_data']) ? $meta['wrapper_data'] : []),
+            'body' => $response === false ? '' : $response,
         ];
     }
 

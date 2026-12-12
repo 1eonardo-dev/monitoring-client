@@ -12,7 +12,7 @@ use LeonardoDev\Monitoring\MonitoringClient;
  * this package's composer.json) — no manual registration required.
  *
  * Expected config (publishable via `php artisan vendor:publish`):
- *   config/monitoring.php -> ['url' => env('MONITORING_URL'), 'key' => env('MONITORING_API_KEY')]
+ *   config/monitoring.php -> ['url' => env('MONITORING_URL'), 'key' => env('MONITORING_API_KEY'), ...]
  */
 class MonitoringServiceProvider extends ServiceProvider
 {
@@ -21,11 +21,14 @@ class MonitoringServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__ . '/config/monitoring.php', 'monitoring');
 
         $this->app->singleton(MonitoringClient::class, function ($app) {
+            $settings = (array) $app['config']->get('monitoring', []);
+
             $config = Config::fromArray(array_merge(
-                (array) $app['config']->get('monitoring', []),
+                $settings,
                 [
                     'platform' => 'laravel',
-                    'version' => $app['config']->get('app.version'),
+                    // monitoring.version, or the app's own when it defines one
+                    'version' => ! empty($settings['version']) ? $settings['version'] : $app['config']->get('app.version'),
                 ]
             ));
 

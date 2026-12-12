@@ -19,6 +19,9 @@ class FakeTransport implements Transport
     /** @var array<string, string>|null */
     public $lastHeaders;
 
+    /** @var array<int, array{0: string, 1: string, 2: array<string, string>}> every request, in order: [url, body, headers] */
+    public $sent = [];
+
     /** @var array{status: int, body: string}|null */
     private $response;
 
@@ -39,6 +42,7 @@ class FakeTransport implements Transport
         $this->lastUrl = $url;
         $this->lastPayload = json_decode($body, true);
         $this->lastHeaders = $headers;
+        $this->sent[] = [$url, $body, $headers];
 
         return $this->response;
     }
