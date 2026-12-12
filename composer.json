@@ -1,8 +1,13 @@
 {
     "name": "1eonardo-dev/monitoring-client",
-    "description": "PHP client for reporting events (crash/exception/log) to Monitoring Platform.",
+    "description": "PHP client for reporting events (crash/exception/log) to an error monitoring platform.",
     "type": "library",
     "license": "MIT",
+    "homepage": "https://github.com/1eonardo-dev/monitoring-client",
+    "support": {
+        "issues": "https://github.com/1eonardo-dev/monitoring-client/issues",
+        "source": "https://github.com/1eonardo-dev/monitoring-client"
+    },
     "keywords": ["monitoring", "observability", "crash-reporting", "logging"],
     "authors": [
         {
@@ -14,7 +19,7 @@
         "php": "^7.4 || ^8.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0 || ^12.0"
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0 || ^12.0 || ^13.0"
     },
     "suggest": {
         "laravel/framework": "To use the Laravel ServiceProvider/Facade (LeonardoDev\\Monitoring\\Laravel)",

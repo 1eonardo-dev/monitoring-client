@@ -1,0 +1,9 @@
+parameters:
+    level: 6
+    paths:
+        - src
+    # Laravel and Yii2 are only suggested: these stubs let PHPStan resolve the
+    # classes the adapters extend.
+    scanFiles:
+        - tests/stubs/yii.php
+        - tests/stubs/laravel.php
